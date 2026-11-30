@@ -400,11 +400,11 @@
         "wallpaper-generator": "wallpaper-generator"
       },
       "locked": {
-        "lastModified": 1795037011,
-        "narHash": "sha256-nzrwB3FqxZ4hIbymRU7WErdP8yG+deh2J4IPp76QqOU=",
+        "lastModified": 1795517904,
+        "narHash": "sha256-UHys08mkK0lLNuagR4ioEZNNyG1CsdlWv2piiZZaBlY=",
         "owner": "mayniklas",
         "repo": "nixos",
-        "rev": "7c6312d78534ee27b5cdab84f33eb03806fe9058",
+        "rev": "bc36b7e836177145fb690c33b721bafb4cbfdf3a",
         "type": "github"
       },
       "original": {
