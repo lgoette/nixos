@@ -116,8 +116,9 @@
   #   local-evaluation = true;
   # };
 
-  clan.core.networking.targetHost = "10.11.12.6:50937";
-  clan.core.networking.buildHost = "lasse@10.11.12.7:50937";
+  clan.core.networking.targetHost = "${config.lgoette.wg0.ip}:50937";
+  clan.core.networking.buildHost = "lasse@${flake-self.nixosConfigurations.lamaforge.config.lgoette.wg0.ip}:50937";
+  clan.core.networking.forwardAgent = true;
   clan.core.enableRecommendedDefaults = false; # incompatible with some wireguard options
 
   boot.initrd.systemd.tpm2.enable = false;

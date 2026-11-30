@@ -83,53 +83,62 @@ let
   ];
 in
 {
-
-  boot.kernel.sysctl = {
-    "net.ipv4.ip_forward" = 1;
-    # "net.ipv6.conf.all.forwarding" = 1;
-    # "net.ipv6.conf.all.proxy_ndp" = 1;
+  options.lgoette.wg0.ip = lib.mkOption {
+    type = lib.types.str;
+    description = "WireGuard-IP dieser Maschine im 10.11.12.0/24-Netz";
   };
 
-  networking = {
+  config = {
 
-    firewall = {
-      allowedUDPPorts = [ wg0_port ];
+    lgoette.wg0.ip = "10.11.12.1";
+
+    boot.kernel.sysctl = {
+      "net.ipv4.ip_forward" = 1;
+      # "net.ipv6.conf.all.forwarding" = 1;
+      # "net.ipv6.conf.all.proxy_ndp" = 1;
     };
 
-    wireguard.interfaces.wg0 = {
+    networking = {
 
-      ips = [ "10.11.12.1/24" ];
-      listenPort = wg0_port;
-      mtu = 1412;
-      # Path to the private key file
-      privateKeyFile = toString /var/src/secrets/wireguard/private;
-      generatePrivateKeyFile = true;
+      firewall = {
+        allowedUDPPorts = [ wg0_port ];
+      };
 
-      # Minecraft server port forwarding via wireguard interface (no port needs to be opened on the host firewall)
-      # postSetup = ''
-      #   ${pkgs.iptables}/bin/iptables -t nat -A PREROUTING -d 5.252.227.28 -p tcp --dport 25565 -j DNAT --to-destination 10.11.12.8
-      #   ${pkgs.iptables}/bin/iptables -t nat -A PREROUTING -d 5.252.227.28 -p udp --dport 25565 -j DNAT --to-destination 10.11.12.8
-      #   ${pkgs.iptables}/bin/iptables -t nat -A PREROUTING -d 5.252.227.28 -p tcp --dport 25564 -j DNAT --to-destination 10.11.12.8:22
-      # '';
+      wireguard.interfaces.wg0 = {
 
-      # postShutdown = ''
-      #   ${pkgs.iptables}/bin/iptables -t nat -D PREROUTING -d 5.252.227.28 -p tcp --dport 25565 -j DNAT --to-destination 10.11.12.8
-      #   ${pkgs.iptables}/bin/iptables -t nat -D PREROUTING -d 5.252.227.28 -p udp --dport 25565 -j DNAT --to-destination 10.11.12.8
-      #   ${pkgs.iptables}/bin/iptables -t nat -D PREROUTING -d 5.252.227.28 -p tcp --dport 25564 -j DNAT --to-destination 10.11.12.8:22
-      # '';
+        ips = [ "${config.lgoette.wg0.ip}/24" ];
+        listenPort = wg0_port;
+        mtu = 1412;
+        # Path to the private key file
+        privateKeyFile = toString /var/src/secrets/wireguard/private;
+        generatePrivateKeyFile = true;
 
-      # Derived from wgPeers: WireGuard only needs publicKey + allowedIPs.
-      peers = map (p: { inherit (p) publicKey allowedIPs; }) wgPeers;
+        # Minecraft server port forwarding via wireguard interface (no port needs to be opened on the host firewall)
+        # postSetup = ''
+        #   ${pkgs.iptables}/bin/iptables -t nat -A PREROUTING -d 5.252.227.28 -p tcp --dport 25565 -j DNAT --to-destination 10.11.12.8
+        #   ${pkgs.iptables}/bin/iptables -t nat -A PREROUTING -d 5.252.227.28 -p udp --dport 25565 -j DNAT --to-destination 10.11.12.8
+        #   ${pkgs.iptables}/bin/iptables -t nat -A PREROUTING -d 5.252.227.28 -p tcp --dport 25564 -j DNAT --to-destination 10.11.12.8:22
+        # '';
 
+        # postShutdown = ''
+        #   ${pkgs.iptables}/bin/iptables -t nat -D PREROUTING -d 5.252.227.28 -p tcp --dport 25565 -j DNAT --to-destination 10.11.12.8
+        #   ${pkgs.iptables}/bin/iptables -t nat -D PREROUTING -d 5.252.227.28 -p udp --dport 25565 -j DNAT --to-destination 10.11.12.8
+        #   ${pkgs.iptables}/bin/iptables -t nat -D PREROUTING -d 5.252.227.28 -p tcp --dport 25564 -j DNAT --to-destination 10.11.12.8:22
+        # '';
+
+        # Derived from wgPeers: WireGuard only needs publicKey + allowedIPs.
+        peers = map (p: { inherit (p) publicKey allowedIPs; }) wgPeers;
+
+      };
     };
+
+    # `wgg` maps peer public keys to friendly names using the file below.
+    environment.systemPackages = [ pkgs.wg-friendly-peer-names ];
+
+    # Friendly-name database read by `wgg` (wg-friendly-peer-names),
+    # generated from the same wgPeers list to keep it in sync.
+    environment.etc."wireguard/peers".text = lib.concatMapStrings (
+      p: "# ${p.ip}\n${p.publicKey}:${p.name}\n\n"
+    ) wgPeers;
   };
-
-  # `wgg` maps peer public keys to friendly names using the file below.
-  environment.systemPackages = [ pkgs.wg-friendly-peer-names ];
-
-  # Friendly-name database read by `wgg` (wg-friendly-peer-names),
-  # generated from the same wgPeers list to keep it in sync.
-  environment.etc."wireguard/peers".text = lib.concatMapStrings (
-    p: "# ${p.ip}\n${p.publicKey}:${p.name}\n\n"
-  ) wgPeers;
 }

@@ -8,6 +8,7 @@
   imports = [
     ../../users/lasse.nix
     ../../users/root.nix
+    ./wg0.nix
   ];
 
   mayniklas = {
@@ -70,32 +71,6 @@
     ];
 
     firewall.allowedTCPPorts = [ 50937 ];
-
-    wireguard.interfaces.wg0 = {
-      ips = [ "10.11.12.7/24" ];
-      metric = 1412;
-      # Path to the private key file
-      privateKeyFile = toString /var/src/secrets/wireguard/private;
-
-      peers = [
-
-        {
-          publicKey = "qBxrUEGSaf/P4MovOwoUO4PXOjznnWRjE7HoEyZMBBA=";
-          allowedIPs = [
-            "10.11.12.1"
-            "10.11.12.5"
-            "10.11.12.6"
-            "10.11.12.8"
-            "10.11.12.100"
-          ];
-          persistentKeepalive = 15;
-          endpoint = "lamafarm.lasse-goette.de:53115";
-        }
-
-      ];
-
-    };
-
   };
 
   environment.systemPackages = with pkgs; [
