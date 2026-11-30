@@ -144,7 +144,7 @@ with lib;
       screenfetch
 
       # Uni
-      pomodoro-gtk
+      solanum
       gnumake
       gcc
       anki-bin

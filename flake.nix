@@ -200,6 +200,7 @@
                 mayniklas.nixosModules.docker
                 mayniklas.nixosModules.home-manager
                 mayniklas.nixosModules.iperf
+                mayniklas.nixosModules.journald
                 mayniklas.nixosModules.locale
                 mayniklas.nixosModules.minecraft
                 mayniklas.nixosModules.monitoring
